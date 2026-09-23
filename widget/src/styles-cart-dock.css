@@ -1,0 +1,65 @@
+/* Docked beside the composer's input row — where the pill collapses to and
+   stays for the rest of the session (see useCartPill). */
+.pm-cart-dock {
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--pm-accent), var(--pm-accent-hover));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(243, 109, 68, 0.3);
+  animation: pm-chip-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+.pm-cart-dock:hover {
+  box-shadow: 0 6px 16px rgba(243, 109, 68, 0.38);
+  transform: translateY(-1px);
+}
+.pm-cart-dock:active {
+  transform: scale(0.96);
+}
+.pm-cart-dock--pulse {
+  /* Not pm-cart-pill-pulse — that keyframe bakes in translateX(-50%) for the
+     floating pill's centering, which would shift this button sideways. */
+  animation: pm-pulse-scale 0.6s ease both;
+}
+.pm-cart-dock svg {
+  width: 17px;
+  height: 17px;
+}
+.pm-cart-dock-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--pm-notify);
+  color: #fff;
+  border: 2px solid var(--pm-surface);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@keyframes pm-pulse-scale {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}

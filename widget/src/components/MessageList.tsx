@@ -1,29 +1,112 @@
+import type { ComponentChildren } from "preact";
 import type { ChatMessage } from "../lib/messages";
 import { TransactionList } from "./TransactionList";
 import { ItemPreview } from "./ItemPreview";
+import { SuggestionChips } from "./SuggestionChips";
 
-export function MessageList({ messages }: { messages: ChatMessage[] }) {
+interface MessageListProps {
+  messages: ChatMessage[];
+  scrollRef: (el: HTMLDivElement | null) => void;
+}
+
+export function MessageList({ messages, scrollRef }: MessageListProps) {
   return (
-    <div class="connect-chatbot-message-list">
-      {messages.map((message) => (
-        <div key={message.id} class={`connect-chatbot-message connect-chatbot-message--${message.from}`}>
-          {message.kind === "text" && <span>{message.text}</span>}
-          {message.kind === "transactions" && <TransactionList transactions={message.transactions} />}
-          {message.kind === "items" && (
+    <div ref={scrollRef} class="pm-scroll pm-message-list">
+      {messages.map((m) => {
+        if (m.kind === "text") {
+          return m.from === "user" ? (
+            <div key={m.id} class="pm-row pm-row--user">
+              <div class="pm-bubble-user">{m.text}</div>
+            </div>
+          ) : (
+            <BotRow key={m.id}>
+              <div class="pm-text">
+                {m.text}
+                {m.streaming && <span class="pm-caret" />}
+              </div>
+            </BotRow>
+          );
+        }
+
+        if (m.kind === "thinking") {
+          return (
+            <BotRow key={m.id}>
+              <div class="pm-thinking">
+                <span class="pm-thinking-ring" />
+                <span class="pm-thinking-label">{m.label}</span>
+              </div>
+            </BotRow>
+          );
+        }
+
+        if (m.kind === "skeleton") {
+          return (
+            <BotRow key={m.id}>
+              <div class="pm-skeleton">
+                {m.bars.map((bar, i) => (
+                  <div key={i} class="pm-skeleton-group">
+                    <span class="pm-skeleton-bar" style={{ width: bar.w1 }} />
+                    <span class="pm-skeleton-bar pm-skeleton-bar--short" style={{ width: bar.w2 }} />
+                  </div>
+                ))}
+              </div>
+            </BotRow>
+          );
+        }
+
+        if (m.kind === "menu") {
+          // Once tapped, the same actions live on the composer's quick-reply
+          // bar — keeping them here too would just duplicate the row.
+          if (m.used) return null;
+          return (
+            <BotRow key={m.id}>
+              <SuggestionChips options={m.options} />
+            </BotRow>
+          );
+        }
+
+        if (m.kind === "transactions") {
+          return (
+            <BotRow key={m.id}>
+              <TransactionList
+                transactions={m.transactions}
+                animateFrom={m.animateFrom}
+                hasMore={m.hasMore}
+                loadingMore={m.loadingMore}
+                onShowMore={m.onShowMore}
+                onLoadDetail={m.onLoadDetail}
+              />
+            </BotRow>
+          );
+        }
+
+        // kind === "items"
+        return (
+          <BotRow key={m.id}>
             <ItemPreview
-              items={message.items}
-              unmatched={message.unmatched}
-              onConfirm={message.onConfirm}
-              confirmed={message.confirmed}
+              title={m.title}
+              subtitle={m.subtitle}
+              items={m.items}
+              unmatched={m.unmatched}
+              confirmLabel={m.confirmLabel}
+              confirmed={m.confirmed}
+              onConfirm={m.onConfirm}
             />
-          )}
-          {message.kind === "view-cart" && (
-            <button type="button" class="connect-chatbot-confirm-button" onClick={message.onViewCart}>
-              View cart
-            </button>
-          )}
-        </div>
-      ))}
+          </BotRow>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Avatar plus the content column it speaks into. */
+function BotRow({ children }: { children: ComponentChildren }) {
+  return (
+    <div class="pm-row pm-row--bot">
+      <span class="pm-orb pm-orb--row">
+        <span class="pm-orb-core" />
+      </span>
+      <div class="pm-row-content">{children}</div>
     </div>
   );
 }

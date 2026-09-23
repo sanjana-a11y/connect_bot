@@ -1,5 +1,3 @@
-import { useState } from "preact/hooks";
-
 // PRD §6.3 (bulk input format: paste vs. file upload, and which file format)
 // is still open — this implements paste-only for now, one "ERPCODE,QTY" pair
 // per line, since that's the one format PRD's flow works under either way.
@@ -17,25 +15,8 @@ export function parseBulkInput(raw: string): { erpCode: string; quantity: number
     .filter((item) => item.erpCode && Number.isFinite(item.quantity) && item.quantity > 0);
 }
 
-export function BulkInputForm({ onSubmit }: { onSubmit: (raw: string) => void }) {
-  const [value, setValue] = useState("");
-
-  return (
-    <div class="connect-chatbot-bulk-form">
-      <textarea
-        class="connect-chatbot-bulk-textarea"
-        placeholder={"ERP-001, 5\nERP-002, 2"}
-        value={value}
-        onInput={(e) => setValue((e.target as HTMLTextAreaElement).value)}
-      />
-      <button
-        type="button"
-        class="connect-chatbot-confirm-button"
-        disabled={value.trim().length === 0}
-        onClick={() => onSubmit(value)}
-      >
-        Resolve items
-      </button>
-    </div>
-  );
+/** Counts ERP-code-shaped tokens in free text, used to surface the paste-detection hint. */
+export function countErpCodes(text: string): number {
+  const matches = text.match(/[A-Za-z]{2,}-?\d{3,}/g);
+  return matches ? matches.length : 0;
 }

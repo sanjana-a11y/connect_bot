@@ -2,6 +2,8 @@ import { Hono } from "hono";
 import { requireAuth, type AuthVariables } from "../middleware/auth.js";
 import { resolveActiveRoleContext } from "../lib/userContext.js";
 import { yuktiFetch } from "../lib/aiProcmartClient.js";
+import { toImageUrls } from "../lib/fieldExtract.js";
+import { attachProductImages } from "../lib/productImages.js";
 
 export const resolveErpCodesRoute = new Hono<{ Variables: AuthVariables }>();
 
@@ -52,7 +54,7 @@ resolveErpCodesRoute.post("/", async (c) => {
   }
 
   const unmatched: { erpCode: string; reason: string }[] = [];
-  const matched: unknown[] = [];
+  const matched: { buyerRateContractId: number; image: string[]; [key: string]: unknown }[] = [];
 
   for (const item of body.items) {
     const params = new URLSearchParams();
@@ -103,10 +105,12 @@ resolveErpCodesRoute.post("/", async (c) => {
       companyHSNOverride: 0,
       companyGSTOverride: 0,
       leadTime: product.leadTime,
-      image: product.image ?? product.materialImage ?? [],
+      image: toImageUrls(product as unknown as Record<string, unknown>),
       productLabel: product.contractType || "rate_contract",
     });
   }
+
+  await attachProductImages(matched, context.companyId, context.branchId, accessToken);
 
   return c.json({ matched, unmatched, role: { companyId: context.companyId, branchId: context.branchId } });
 });
