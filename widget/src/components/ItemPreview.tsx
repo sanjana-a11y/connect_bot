@@ -1,53 +1,133 @@
+import { useState } from "preact/hooks";
 import type { CartLineItem } from "../lib/cart";
+import { ItemThumb } from "./ItemThumb";
 
 interface ItemPreviewProps {
+  title: string;
+  subtitle: string;
   items: CartLineItem[];
   unmatched: { erpCode: string; reason: string }[];
-  onConfirm: () => void;
+  confirmLabel: string;
   confirmed: boolean;
+  onConfirm: (finalItems: CartLineItem[]) => void;
 }
 
-// Read-only confirmation view (no quantity editing) — product decision, see
-// the plan notes: both clone (Feature B) and bulk-add (Feature C) use exactly
-// the quantities already determined upstream (the original doc, or what the
-// user pasted), not an editable table.
-export function ItemPreview({ items, unmatched, onConfirm, confirmed }: ItemPreviewProps) {
-  const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+// PRD §3.1: "editable table — one row per item, quantity field editable, all
+// other fields read-only". Shared by clone (Feature B) and bulk-add confirm
+// (Feature C). Quantity edits live here, local to this message, until confirm.
+export function ItemPreview({ title, subtitle, items, unmatched, confirmLabel, confirmed, onConfirm }: ItemPreviewProps) {
+  const [rows, setRows] = useState(items);
+  // Once a row has been touched the table stops re-running its entry stagger,
+  // so editing a quantity doesn't replay the whole list animation.
+  const [settled, setSettled] = useState(false);
+
+  function setQty(index: number, qty: number) {
+    if (confirmed) return;
+    setSettled(true);
+    setRows((prev) => prev.map((r, i) => (i === index ? { ...r, quantity: Math.max(1, qty) } : r)));
+  }
+
+  function removeRow(index: number) {
+    if (confirmed) return;
+    setSettled(true);
+    setRows((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  const total = rows.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   return (
-    <div class="connect-chatbot-item-preview">
-      {items.length > 0 && (
-        <ul class="connect-chatbot-item-list">
-          {items.map((item) => (
-            <li key={item.materialId} class="connect-chatbot-item-row">
-              <span class="connect-chatbot-item-name">{item.productName || item.erpCode}</span>
-              <span class="connect-chatbot-item-qty">×{item.quantity}</span>
-              <span class="connect-chatbot-item-price">₹{(item.price * item.quantity).toFixed(2)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+    <div class="pm-card">
+      <div class="pm-card-head">
+        <span class="pm-card-title">{title}</span>
+        <span class="pm-card-subtitle">{subtitle}</span>
+      </div>
+
+      <div class="pm-scroll pm-card-scroll">
+        {rows.map((item, i) => (
+          <div
+            // Composite key: the same material can legitimately appear on
+            // several lines of one document, and a bare materialId would make
+            // those duplicates collapse into a single rendered row.
+            key={`${item.materialId}-${item.buyerRateContractId}-${i}`}
+            class="pm-item-row"
+            style={{ animationDelay: settled ? "0ms" : `${i * 70}ms` }}
+          >
+            <ItemThumb image={item.image} erpCode={item.erpCode} />
+            <div class="pm-item-info">
+              <span class="pm-item-name">{item.productName || item.erpCode}</span>
+              <span class="pm-item-meta">
+                {item.erpCode} · ₹{item.price.toFixed(2)}
+              </span>
+            </div>
+            <div class="pm-item-controls">
+              <span class="pm-item-line-row">
+                <span class="pm-item-line-total">₹{(item.price * item.quantity).toFixed(2)}</span>
+                {!confirmed && (
+                  <button type="button" class="pm-icon-btn" aria-label="Remove" onClick={() => removeRow(i)}>
+                    ✕
+                  </button>
+                )}
+              </span>
+              <span class="pm-qty-stepper">
+                <button
+                  type="button"
+                  class="pm-qty-btn"
+                  aria-label="Decrease"
+                  disabled={confirmed}
+                  onClick={() => setQty(i, item.quantity - 1)}
+                >
+                  –
+                </button>
+                <input
+                  type="text"
+                  class="pm-qty-input"
+                  aria-label="Quantity"
+                  value={item.quantity}
+                  disabled={confirmed}
+                  onInput={(e) => setQty(i, parseInt((e.target as HTMLInputElement).value.replace(/\D/g, ""), 10) || 1)}
+                />
+                <button
+                  type="button"
+                  class="pm-qty-btn"
+                  aria-label="Increase"
+                  disabled={confirmed}
+                  onClick={() => setQty(i, item.quantity + 1)}
+                >
+                  +
+                </button>
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
 
       {unmatched.length > 0 && (
-        <ul class="connect-chatbot-unmatched-list">
+        <div class="pm-unmatched">
+          <span class="pm-unmatched-label">No contract price:</span>
           {unmatched.map((entry) => (
-            <li key={entry.erpCode} class="connect-chatbot-unmatched-row">
-              {entry.erpCode} — {entry.reason.replace(/_/g, " ")}
-            </li>
+            <span key={entry.erpCode} class="pm-unmatched-chip">
+              {entry.erpCode}
+            </span>
           ))}
-        </ul>
+        </div>
       )}
 
-      {items.length > 0 && (
-        <div class="connect-chatbot-item-total">Total: ₹{total.toFixed(2)}</div>
+      {rows.length > 0 && (
+        <div class="pm-card-footer">
+          <div class="pm-card-footer-totals">
+            <span class="pm-card-total">₹{total.toFixed(2)}</span>
+            <span class="pm-card-total-label">{rows.reduce((n, r) => n + r.quantity, 0)} units · editable</span>
+          </div>
+          <button
+            type="button"
+            class="pm-btn-solid"
+            disabled={confirmed}
+            onClick={() => onConfirm(rows)}
+          >
+            {confirmed ? "Added" : confirmLabel}
+          </button>
+        </div>
       )}
-
-      {items.length > 0 && !confirmed && (
-        <button type="button" class="connect-chatbot-confirm-button" onClick={onConfirm}>
-          Add {items.length} item{items.length === 1 ? "" : "s"} to cart
-        </button>
-      )}
-      {confirmed && <div class="connect-chatbot-confirmed">Added to cart.</div>}
     </div>
   );
 }

@@ -4,6 +4,13 @@ import type { CartLineItem } from "./cart";
 // TODO: point this at the deployed backend before production embed.
 const BACKEND_BASE_URL = "http://localhost:8787";
 
+// Chrome's Local Network Access blocks requests from an HTTPS page to
+// localhost unless they declare the address space they target. Chrome scores
+// localhost/127.0.0.1 as "loopback" — marking it "local" (private LAN) is
+// rejected outright. Only meaningful while the backend runs on localhost
+// during testing; a deployed HTTPS backend is public and must not be flagged.
+const LOOPBACK_BACKEND = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::|\/|$)/i.test(BACKEND_BASE_URL);
+
 export interface Transaction {
   docNumber: string;
   status: string;
@@ -15,6 +22,11 @@ export interface Transaction {
 export interface Role {
   companyId: number;
   branchId: number;
+}
+
+export interface UserProfile {
+  name: string;
+  companyName: string;
 }
 
 export interface ResolveErpCodesResult {
@@ -37,6 +49,7 @@ async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
 
   const response = await fetch(`${BACKEND_BASE_URL}${path}`, {
     ...init,
+    ...(LOOPBACK_BACKEND ? { targetAddressSpace: "loopback" as const } : {}),
     headers: {
       ...init.headers,
       Authorization: `Bearer ${token}`,
@@ -55,17 +68,36 @@ export function isAuthError(error: unknown): boolean {
   return error instanceof ApiError && error.status === 401;
 }
 
-export async function getActiveTransactions(): Promise<Transaction[]> {
-  const data = await apiFetch<{ transactions: Transaction[] }>("/transactions/active");
-  return data.transactions;
+export async function getUserProfile(): Promise<UserProfile> {
+  return apiFetch<UserProfile>("/me");
 }
 
-export async function getTransactionByDocNumber(
-  docNumber: string,
-): Promise<{ items: CartLineItem[]; role: Role }> {
-  return apiFetch<{ docNumber: string; items: CartLineItem[]; role: Role }>(
-    `/transactions/${encodeURIComponent(docNumber)}`,
-  );
+export async function getActiveTransactions(
+  page = 1,
+): Promise<{ transactions: Transaction[]; hasMore: boolean }> {
+  return apiFetch<{ transactions: Transaction[]; hasMore: boolean }>(`/transactions/active?page=${page}`);
+}
+
+/** Per-line detail beyond the cart schema, parallel to `items` by index. */
+export interface LineStatus {
+  /** Numeric status from the PO line; the label mapping is not known yet. */
+  statusId: number | null;
+  status: string;
+  dispatchedQuantity: number | null;
+  amountWithTax: number | null;
+}
+
+export interface TransactionDetail {
+  docNumber: string;
+  buyerPOId: number;
+  reqId: number | null;
+  items: CartLineItem[];
+  lines: LineStatus[];
+  role: Role;
+}
+
+export async function getTransactionByDocNumber(docNumber: string): Promise<TransactionDetail> {
+  return apiFetch<TransactionDetail>(`/transactions/${encodeURIComponent(docNumber)}`);
 }
 
 export async function resolveErpCodes(

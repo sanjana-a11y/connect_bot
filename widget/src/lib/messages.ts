@@ -1,19 +1,47 @@
 import type { CartLineItem } from "./cart";
-import type { Transaction } from "./api";
+import type { Transaction, Role, TransactionDetail } from "./api";
+
+export interface MenuOption {
+  label: string;
+  onClick: () => void;
+}
+
+export interface SkeletonBar {
+  w1: string;
+  w2: string;
+}
 
 export type ChatMessage =
-  | { id: string; from: "bot" | "user"; kind: "text"; text: string }
-  | { id: string; from: "bot"; kind: "transactions"; transactions: Transaction[] }
+  | { id: string; from: "bot" | "user"; kind: "text"; text: string; streaming?: boolean }
+  | { id: string; from: "bot"; kind: "thinking"; label: string }
+  | { id: string; from: "bot"; kind: "skeleton"; bars: SkeletonBar[] }
+  | { id: string; from: "bot"; kind: "menu"; options: MenuOption[]; used: boolean }
+  | {
+      id: string;
+      from: "bot";
+      kind: "transactions";
+      transactions: Transaction[];
+      /** Index the stagger animation starts at, so "show more" only animates new rows. */
+      animateFrom: number;
+      page: number;
+      hasMore: boolean;
+      loadingMore: boolean;
+      onShowMore: () => void;
+      onLoadDetail: (docNumber: string) => Promise<TransactionDetail>;
+    }
   | {
       id: string;
       from: "bot";
       kind: "items";
+      title: string;
+      subtitle: string;
       items: CartLineItem[];
       unmatched: { erpCode: string; reason: string }[];
-      onConfirm: () => void;
+      role: Role;
+      confirmLabel: string;
       confirmed: boolean;
-    }
-  | { id: string; from: "bot"; kind: "view-cart"; onViewCart: () => void };
+      onConfirm: (finalItems: CartLineItem[]) => void;
+    };
 
 let nextId = 0;
 
@@ -24,4 +52,17 @@ export function newMessageId(): string {
 
 export function textMessage(from: "bot" | "user", text: string): ChatMessage {
   return { id: newMessageId(), from, kind: "text", text };
+}
+
+export function thinkingMessage(label: string): ChatMessage {
+  return { id: newMessageId(), from: "bot", kind: "thinking", label };
+}
+
+/** Shimmer placeholder rows shown while a list/table is loading. */
+export function skeletonMessage(rowCount: number): ChatMessage {
+  const bars: SkeletonBar[] = [];
+  for (let i = 0; i < rowCount; i++) {
+    bars.push({ w1: `${52 + (i % 3) * 12}%`, w2: `${30 + (i % 2) * 14}%` });
+  }
+  return { id: newMessageId(), from: "bot", kind: "skeleton", bars };
 }

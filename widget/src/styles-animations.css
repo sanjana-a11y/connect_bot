@@ -1,0 +1,161 @@
+.pm-orb {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pm-orb--header {
+  width: 32px;
+  height: 32px;
+}
+.pm-orb--header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--pm-accent);
+  opacity: 0.12;
+}
+.pm-orb--header .pm-orb-core {
+  width: 12px;
+  height: 12px;
+  animation: pm-orb 2.6s infinite ease-in-out;
+}
+.pm-orb--row {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+}
+.pm-orb--row .pm-orb-core {
+  width: 10px;
+  height: 10px;
+}
+.pm-orb-core {
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--pm-accent), var(--pm-accent-hover));
+  display: inline-block;
+}
+
+.pm-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--pm-border-strong) transparent;
+}
+.pm-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.pm-scroll::-webkit-scrollbar-thumb {
+  background: var(--pm-border-strong);
+  border-radius: 999px;
+}
+.pm-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@keyframes pm-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes pm-in-soft {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pm-shimmer {
+  0% {
+    background-position: -180px 0;
+  }
+  100% {
+    background-position: 180px 0;
+  }
+}
+@keyframes pm-caret {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes pm-panel {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes pm-orb {
+  0%,
+  100% {
+    transform: scale(0.82);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+@keyframes pm-orb-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes pm-fab-cross-in {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+@keyframes pm-fab-sparkle-in {
+  from {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+@keyframes pm-sparkle {
+  0%,
+  100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+@keyframes pm-chip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

@@ -1,5 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { addItemsToCart, mergeItems, readCart, writeCart, type CartLineItem, type CartState } from "./cart";
+import {
+  addItemsToCart,
+  getCartSummary,
+  mergeItems,
+  readCart,
+  writeCart,
+  type CartLineItem,
+  type CartState,
+} from "./cart";
 
 function makeItem(overrides: Partial<CartLineItem> = {}): CartLineItem {
   return {
@@ -83,5 +91,20 @@ describe("addItemsToCart", () => {
     expect(result).toEqual({ ok: true });
     expect(readCart()?.state.totalAmount).toBe(100);
     expect(readCart()?.state.role).toEqual({ companyId: 1, branchId: 1 });
+  });
+});
+
+describe("getCartSummary", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it("returns zero for an empty/missing cart", () => {
+    expect(getCartSummary()).toEqual({ itemCount: 0, value: 0 });
+  });
+
+  it("counts distinct lines, not summed quantities", () => {
+    writeCart(makeCart([makeItem({ quantity: 2, price: 50 }), makeItem({ materialId: 2, quantity: 1, price: 30 })]));
+    expect(getCartSummary()).toEqual({ itemCount: 2, value: 130 });
   });
 });

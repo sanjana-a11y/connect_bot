@@ -1,0 +1,145 @@
+.pm-btn-solid {
+  border: none;
+  border-radius: 6px;
+  padding: 12px 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  background: var(--pm-accent);
+  color: #fff;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.pm-btn-solid:hover:not(:disabled) {
+  background: var(--pm-accent-hover);
+}
+.pm-btn-solid:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.pm-btn-small {
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+.pm-icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--pm-text-muted);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  padding: 0;
+  transition: color 0.15s ease;
+}
+.pm-icon-btn:hover {
+  color: var(--pm-text);
+}
+.pm-icon-btn--bordered {
+  border: 1px solid var(--pm-border);
+  border-radius: 999px;
+  width: 30px;
+  height: 30px;
+  font-size: 11px;
+  animation: pm-chip-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.pm-icon-btn--bordered:hover {
+  border-color: var(--pm-border-strong);
+}
+
+.pm-composer {
+  flex-shrink: 0;
+  border-top: 1px solid var(--pm-border);
+  background: var(--pm-surface);
+  padding: 12px 16px;
+}
+
+.pm-paste-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--pm-bg);
+  border: 1px solid var(--pm-border);
+  border-radius: 8px;
+  padding: 8px 8px 8px 12px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pm-text-secondary);
+  animation: pm-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.pm-paste-hint-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.pm-composer-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pm-input-row {
+  flex: 1;
+  min-width: 0;
+  /* --pm-border (#f5f5f5) is nearly invisible on white — this needs to read
+     as a distinct input field, not just spacing. */
+  border: 1.5px solid var(--pm-border-strong);
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 1px 2px rgba(10, 10, 10, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.pm-input-row:focus-within {
+  border-color: var(--pm-accent);
+  box-shadow: 0 0 0 3px rgba(243, 109, 68, 0.12);
+}
+.pm-textarea {
+  flex: 1;
+  border: none;
+  outline: none;
+  resize: none;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--pm-text);
+  background: transparent;
+  max-height: 100px;
+  min-width: 0;
+  padding: 4px 0;
+}
+.pm-send-btn {
+  border: none;
+  border-radius: 999px;
+  width: 30px;
+  height: 30px;
+  background: var(--pm-accent);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.pm-send-btn:hover:not(:disabled) {
+  background: var(--pm-accent-hover);
+}
+.pm-send-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.pm-composer-hint {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pm-text-muted);
+  margin-top: 6px;
+  text-align: center;
+}

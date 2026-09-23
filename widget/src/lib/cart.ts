@@ -116,3 +116,18 @@ export function addItemsToCart(
 export function navigateToCart(): void {
   window.location.href = CART_PAGE_PATH;
 }
+
+/**
+ * Widget-local read of the current cart, for the floating cart pill/dock.
+ * `itemCount` is the number of distinct lines ("5 items"), not a sum of
+ * quantities — the cart page itself counts unique items, and summing
+ * quantities instead was reporting a much larger, misleading number.
+ */
+export function getCartSummary(): { itemCount: number; value: number } {
+  const cart = readCart();
+  if (!cart) return { itemCount: 0, value: 0 };
+  return {
+    itemCount: cart.state.items.length,
+    value: cart.state.items.reduce((n, item) => n + item.price * item.quantity, 0),
+  };
+}
