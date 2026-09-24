@@ -5,7 +5,7 @@ const LABEL_ROTATE_MS = 950;
 /** Delay before the shimmer placeholder joins the thinking row. */
 const SKELETON_DELAY_MS = 700;
 
-interface ThinkingContext {
+export interface ThinkingContext {
   pushMessage: (message: ChatMessage) => string;
   updateMessage: <M extends ChatMessage>(id: string, updater: (m: M) => M) => void;
   removeMessage: (id: string) => void;

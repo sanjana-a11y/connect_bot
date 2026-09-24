@@ -35,6 +35,83 @@
   white-space: pre-wrap;
   word-break: break-word;
 }
+/* Attachment bubble: sits on the user side, but light-on-white rather than
+   the solid dark text bubble — a file is an object, not something "said". */
+.pm-file-bubble {
+  max-width: 78%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--pm-surface);
+  border: 1.5px solid var(--pm-border-strong);
+  border-radius: 10px;
+  padding: 10px 14px 10px 10px;
+  animation: pm-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.pm-file-bubble--error {
+  border-color: var(--pm-danger);
+}
+.pm-file-icon {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pm-file-icon--sheet {
+  color: var(--pm-success);
+  --pm-file-accent: var(--pm-success);
+}
+.pm-file-icon--csv {
+  color: var(--pm-link);
+  --pm-file-accent: var(--pm-link);
+}
+.pm-file-icon-ext {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff;
+  /* Not `currentColor`: that resolves to this element's own white text. */
+  background: var(--pm-file-accent);
+  border-radius: 3px;
+  padding: 1px 3px;
+  line-height: 1;
+}
+.pm-file-bubble-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.pm-file-bubble-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pm-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pm-file-bubble-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pm-text-muted);
+}
+.pm-file-spinner {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--pm-border-strong);
+  border-top-color: var(--pm-accent);
+  border-radius: 50%;
+  animation: pm-spin 0.7s linear infinite;
+}
+
 .pm-row-content {
   display: flex;
   flex-direction: column;

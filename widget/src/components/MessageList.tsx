@@ -2,6 +2,7 @@ import type { ComponentChildren } from "preact";
 import type { ChatMessage } from "../lib/messages";
 import { TransactionList } from "./TransactionList";
 import { ItemPreview } from "./ItemPreview";
+import { FileBubble } from "./FileBubble";
 import { SuggestionChips } from "./SuggestionChips";
 
 interface MessageListProps {
@@ -25,6 +26,14 @@ export function MessageList({ messages, scrollRef }: MessageListProps) {
                 {m.streaming && <span class="pm-caret" />}
               </div>
             </BotRow>
+          );
+        }
+
+        if (m.kind === "file") {
+          return (
+            <div key={m.id} class="pm-row pm-row--user">
+              <FileBubble fileName={m.fileName} fileSize={m.fileSize} status={m.status} />
+            </div>
           );
         }
 
@@ -88,6 +97,7 @@ export function MessageList({ messages, scrollRef }: MessageListProps) {
               subtitle={m.subtitle}
               items={m.items}
               unmatched={m.unmatched}
+              duplicates={m.duplicates}
               confirmLabel={m.confirmLabel}
               confirmed={m.confirmed}
               onConfirm={m.onConfirm}
