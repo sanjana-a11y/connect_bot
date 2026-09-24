@@ -53,13 +53,18 @@ function isValidRole(role: unknown): role is { companyId: number; branchId: numb
 }
 
 /**
- * PRD §3.4 merge logic. Two behaviors are still open product questions
- * (PRD §6.1, §6.4) and are called out here rather than silently picked:
- *  - Dedupe key: currently `materialId`. Switch to `buyerRateContractId` if
- *    that's confirmed as the app's real uniqueness key for a cart line.
+ * PRD §3.4 merge logic. One behavior is still an open product question
+ * (PRD §6.1) and is called out here rather than silently picked:
  *  - Existing-item behavior: currently sums quantities (matches the PRD's
  *    own working assumption). Change to replace-in-place if product decides
  *    otherwise.
+ *
+ * Dedupe key (PRD §6.4): the app's own real uniqueness key was never
+ * confirmed, so this matches on `materialId` AND `buyerRateContractId`
+ * together rather than picking one. Same material under two different rate
+ * contracts (different pricing/terms) is treated as two distinct lines
+ * instead of being silently collapsed into one at the wrong price — the
+ * failure mode a same-key-only guess risks at checkout.
  *
  * `fallbackRole` is used when the existing cart's own `role` is missing/null
  * — confirmed live that the site itself can leave it `null` before a role is
@@ -73,7 +78,9 @@ export function mergeItems(
   const items = existing.state.items.map((item) => ({ ...item }));
 
   for (const newItem of newItems) {
-    const existingItem = items.find((item) => item.materialId === newItem.materialId);
+    const existingItem = items.find(
+      (item) => item.materialId === newItem.materialId && item.buyerRateContractId === newItem.buyerRateContractId,
+    );
     if (existingItem) {
       existingItem.quantity += newItem.quantity;
     } else {
