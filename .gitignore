@@ -2,4 +2,5 @@ Knowledge-Base/
 CLAUDE.md
 node_modules/
 dist/
+backend/public/
 *.log

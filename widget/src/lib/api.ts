@@ -1,8 +1,9 @@
 import { readAccessToken } from "./auth";
 import type { CartLineItem } from "./cart";
 
-// TODO: point this at the deployed backend before production embed.
-const BACKEND_BASE_URL = "http://localhost:8787";
+// Demo/test deploy on Render. Swap this if the service is ever renamed or
+// moved to a different host — see the Render dashboard for the live URL.
+const BACKEND_BASE_URL = "https://connect-bot-api.onrender.com";
 
 // Chrome's Local Network Access blocks requests from an HTTPS page to
 // localhost unless they declare the address space they target. Chrome scores

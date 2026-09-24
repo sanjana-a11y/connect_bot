@@ -1,4 +1,5 @@
 import { serve } from "@hono/node-server";
+import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { transactionsRoute } from "./routes/transactions.js";
@@ -27,6 +28,12 @@ app.use(
     credentials: true,
   }),
 );
+
+// Serves the built widget bundle from the same origin/deploy as the API, so
+// the embed is a single script tag with nothing else to host separately:
+// <script src="https://<this-deploy>/widget.js"></script>. Not a CORS
+// concern — a <script src> load isn't a CORS-mode request.
+app.use("/widget.js", serveStatic({ path: "./public/widget.js" }));
 
 app.route("/me", profileRoute);
 app.route("/transactions", transactionsRoute);
