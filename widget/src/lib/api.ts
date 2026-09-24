@@ -3,7 +3,7 @@ import type { CartLineItem } from "./cart";
 
 // Demo/test deploy on Render. Swap this if the service is ever renamed or
 // moved to a different host — see the Render dashboard for the live URL.
-const BACKEND_BASE_URL = "https://connect-bot-api.onrender.com";
+const BACKEND_BASE_URL = "https://connect-bot-l5pl.onrender.com";
 
 // Chrome's Local Network Access blocks requests from an HTTPS page to
 // localhost unless they declare the address space they target. Chrome scores
