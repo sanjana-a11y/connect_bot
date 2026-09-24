@@ -136,6 +136,7 @@ export function useChat() {
     scrollElRef,
     sendComposer,
     resolveBulk: flows.resolveBulk,
+    resolveBulkFromFile: flows.resolveBulkFromFile,
     cancelFlow: menu.cancelFlow,
     resetChat,
   };

@@ -1,5 +1,7 @@
 import { useState } from "preact/hooks";
 import type { CartLineItem } from "../lib/cart";
+import type { DuplicateMerge } from "../lib/api";
+import { unmatchedReasonLabel } from "../lib/bulk";
 import { ItemThumb } from "./ItemThumb";
 
 interface ItemPreviewProps {
@@ -7,6 +9,7 @@ interface ItemPreviewProps {
   subtitle: string;
   items: CartLineItem[];
   unmatched: { erpCode: string; reason: string }[];
+  duplicates: DuplicateMerge[];
   confirmLabel: string;
   confirmed: boolean;
   onConfirm: (finalItems: CartLineItem[]) => void;
@@ -15,7 +18,16 @@ interface ItemPreviewProps {
 // PRD §3.1: "editable table — one row per item, quantity field editable, all
 // other fields read-only". Shared by clone (Feature B) and bulk-add confirm
 // (Feature C). Quantity edits live here, local to this message, until confirm.
-export function ItemPreview({ title, subtitle, items, unmatched, confirmLabel, confirmed, onConfirm }: ItemPreviewProps) {
+export function ItemPreview({
+  title,
+  subtitle,
+  items,
+  unmatched,
+  duplicates,
+  confirmLabel,
+  confirmed,
+  onConfirm,
+}: ItemPreviewProps) {
   const [rows, setRows] = useState(items);
   // Once a row has been touched the table stops re-running its entry stagger,
   // so editing a quantity doesn't replay the whole list animation.
@@ -101,12 +113,26 @@ export function ItemPreview({ title, subtitle, items, unmatched, confirmLabel, c
         ))}
       </div>
 
+      {duplicates.length > 0 && (
+        <div class="pm-merged">
+          <span class="pm-merged-label">
+            Combined {duplicates.length} repeated {duplicates.length === 1 ? "code" : "codes"}:
+          </span>
+          {duplicates.map((entry) => (
+            <span key={entry.erpCode} class="pm-merged-chip">
+              {entry.erpCode} · {entry.occurrences}× → qty {entry.quantity}
+            </span>
+          ))}
+          <span class="pm-merged-hint">Quantities are still editable above.</span>
+        </div>
+      )}
+
       {unmatched.length > 0 && (
         <div class="pm-unmatched">
-          <span class="pm-unmatched-label">No contract price:</span>
-          {unmatched.map((entry) => (
-            <span key={entry.erpCode} class="pm-unmatched-chip">
-              {entry.erpCode}
+          <span class="pm-unmatched-label">Not added:</span>
+          {unmatched.map((entry, index) => (
+            <span key={`${entry.erpCode}-${index}`} class="pm-unmatched-chip" title={unmatchedReasonLabel(entry.reason)}>
+              {entry.erpCode} — {unmatchedReasonLabel(entry.reason)}
             </span>
           ))}
         </div>

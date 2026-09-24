@@ -1,5 +1,5 @@
 import type { CartLineItem } from "./cart";
-import type { Transaction, Role, TransactionDetail } from "./api";
+import type { Transaction, Role, TransactionDetail, DuplicateMerge } from "./api";
 
 export interface MenuOption {
   label: string;
@@ -11,8 +11,19 @@ export interface SkeletonBar {
   w2: string;
 }
 
+/** An attached bulk-add file, shown as an attachment bubble rather than plain text. */
+export type FileUploadStatus = "uploading" | "done" | "error";
+
 export type ChatMessage =
   | { id: string; from: "bot" | "user"; kind: "text"; text: string; streaming?: boolean }
+  | {
+      id: string;
+      from: "user";
+      kind: "file";
+      fileName: string;
+      fileSize: number;
+      status: FileUploadStatus;
+    }
   | { id: string; from: "bot"; kind: "thinking"; label: string }
   | { id: string; from: "bot"; kind: "skeleton"; bars: SkeletonBar[] }
   | { id: string; from: "bot"; kind: "menu"; options: MenuOption[]; used: boolean }
@@ -37,6 +48,7 @@ export type ChatMessage =
       subtitle: string;
       items: CartLineItem[];
       unmatched: { erpCode: string; reason: string }[];
+      duplicates: DuplicateMerge[];
       role: Role;
       confirmLabel: string;
       confirmed: boolean;
@@ -52,6 +64,17 @@ export function newMessageId(): string {
 
 export function textMessage(from: "bot" | "user", text: string): ChatMessage {
   return { id: newMessageId(), from, kind: "text", text };
+}
+
+export function fileMessage(file: File): ChatMessage {
+  return {
+    id: newMessageId(),
+    from: "user",
+    kind: "file",
+    fileName: file.name,
+    fileSize: file.size,
+    status: "uploading",
+  };
 }
 
 export function thinkingMessage(label: string): ChatMessage {

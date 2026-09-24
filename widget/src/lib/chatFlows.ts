@@ -1,8 +1,8 @@
-import { getActiveTransactions, getTransactionByDocNumber, resolveErpCodes, isAuthError } from "./api";
+import { getActiveTransactions, getTransactionByDocNumber, isAuthError } from "./api";
 import { newMessageId, textMessage, type ChatMessage } from "./messages";
 import { createCartActions } from "./cartActions";
 import { createThinking } from "./thinking";
-import { parseBulkInput } from "./bulk";
+import { createBulkFlows } from "./bulkFlows";
 import type { Mode } from "./useChat";
 
 interface FlowContext {
@@ -23,6 +23,7 @@ export function createChatFlows(ctx: FlowContext) {
   const startThinking = createThinking(ctx);
 
   const { confirmAndAddToCart } = createCartActions(ctx);
+  const { resolveBulk, resolveBulkFromFile } = createBulkFlows({ ...ctx, confirmAndAddToCart });
 
   /** Line items for one doc, for the expandable rows in the transaction list. */
   async function loadTransactionDetail(docNumber: string) {
@@ -112,6 +113,7 @@ export function createChatFlows(ctx: FlowContext) {
         subtitle: `${items.length} line${items.length === 1 ? "" : "s"}`,
         items,
         unmatched: [],
+        duplicates: [],
         role,
         confirmLabel: "Add to cart",
         confirmed: false,
@@ -127,45 +129,12 @@ export function createChatFlows(ctx: FlowContext) {
     setMode("menu");
   }
 
-  async function resolveBulk(raw: string): Promise<void> {
-    const parsed = parseBulkInput(raw);
-    if (parsed.length === 0) {
-      streamBotText('I could not read any codes. Try "ERP-10234, 4".');
-      return;
-    }
-
-    pushMessage(textMessage("user", parsed.length > 4 ? `${parsed.length} codes pasted` : raw));
-    setMode("loading");
-    const thinking = startThinking(
-      [`Parsing ${parsed.length} lines…`, "Matching against your rate contract…", "Checking availability…"],
-      2,
-    );
-
-    try {
-      const { matched, unmatched, role } = await resolveErpCodes(parsed);
-      thinking.stop();
-      const messageId = newMessageId();
-      pushMessage({
-        id: messageId,
-        from: "bot",
-        kind: "items",
-        title: "Resolved codes",
-        subtitle: `${matched.length} of ${matched.length + unmatched.length} matched`,
-        items: matched,
-        unmatched,
-        role,
-        confirmLabel: "Add matched",
-        confirmed: false,
-        onConfirm: (finalItems) => confirmAndAddToCart(finalItems, role, messageId),
-      });
-    } catch (error) {
-      thinking.stop();
-      if (isAuthError(error)) return onAuthError();
-      streamBotText("Couldn't resolve those ERP codes right now.");
-    } finally {
-      setMode("menu");
-    }
-  }
-
-  return { startTransactions, resolveDoc, resolveBulk, confirmAndAddToCart, loadTransactionDetail };
+  return {
+    startTransactions,
+    resolveDoc,
+    resolveBulk,
+    resolveBulkFromFile,
+    confirmAndAddToCart,
+    loadTransactionDetail,
+  };
 }

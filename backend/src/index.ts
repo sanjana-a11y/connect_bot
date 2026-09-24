@@ -4,6 +4,8 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { transactionsRoute } from "./routes/transactions.js";
 import { resolveErpCodesRoute } from "./routes/resolveErpCodes.js";
+import { resolveBulkFileRoute } from "./routes/resolveBulkFile.js";
+import { bulkTemplateRoute } from "./routes/bulkTemplate.js";
 import { profileRoute } from "./routes/profile.js";
 
 const app = new Hono();
@@ -38,6 +40,8 @@ app.use("/widget.js", serveStatic({ path: "./public/widget.js" }));
 app.route("/me", profileRoute);
 app.route("/transactions", transactionsRoute);
 app.route("/resolve/erp-codes", resolveErpCodesRoute);
+app.route("/resolve/bulk-file", resolveBulkFileRoute);
+app.route("/bulk-template.xlsx", bulkTemplateRoute);
 
 const port = Number(process.env.PORT ?? 8787);
 

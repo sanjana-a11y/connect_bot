@@ -50,6 +50,7 @@ export function ChatPanel() {
             onSend={chat.sendComposer}
             onCancel={chat.cancelFlow}
             onResolveAsBulk={chat.resolveBulk}
+            onResolveFile={chat.resolveBulkFromFile}
             cartDock={chat.cartPill.docked ? { count: chat.cartPill.itemCount, pulse: chat.cartPill.pulse } : null}
           />
         </div>
