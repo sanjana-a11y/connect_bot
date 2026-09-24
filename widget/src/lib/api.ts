@@ -1,9 +1,11 @@
 import { readAccessToken } from "./auth";
 import type { CartLineItem } from "./cart";
 
-// Demo/test deploy on Render. Swap this if the service is ever renamed or
-// moved to a different host — see the Render dashboard for the live URL.
-const BACKEND_BASE_URL = "https://connect-bot-l5pl.onrender.com";
+// Substituted at build time (esbuild.config.mjs `define`): `npm run dev`
+// targets the local backend, `npm run build` targets the live Render deploy.
+// Swap the Render URL there if the service is ever renamed or moved.
+declare const __BACKEND_BASE_URL__: string;
+const BACKEND_BASE_URL = __BACKEND_BASE_URL__;
 
 // Chrome's Local Network Access blocks requests from an HTTPS page to
 // localhost unless they declare the address space they target. Chrome scores
@@ -30,9 +32,17 @@ export interface UserProfile {
   companyName: string;
 }
 
+/** Repeated ERP codes the backend collapsed into one line, with the summed quantity. */
+export interface DuplicateMerge {
+  erpCode: string;
+  occurrences: number;
+  quantity: number;
+}
+
 export interface ResolveErpCodesResult {
   matched: CartLineItem[];
   unmatched: { erpCode: string; reason: string }[];
+  duplicates: DuplicateMerge[];
   role: Role;
 }
 
@@ -63,6 +73,14 @@ async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
 
   return response.json() as Promise<T>;
+}
+
+/**
+ * The downloadable sample sheet. Served unauthenticated precisely so it can be
+ * a plain <a href> — a link cannot attach the bearer token an API call needs.
+ */
+export function bulkTemplateUrl(): string {
+  return `${BACKEND_BASE_URL}/bulk-template.xlsx`;
 }
 
 export function isAuthError(error: unknown): boolean {
@@ -108,4 +126,43 @@ export async function resolveErpCodes(
     method: "POST",
     body: JSON.stringify({ items }),
   });
+}
+
+export class BulkFileFormatError extends Error {
+  constructor(
+    public reason: string,
+    public detectedHeaders?: string[],
+  ) {
+    super(reason);
+  }
+}
+
+/**
+ * Uploads a CSV/XLSX bulk-add file. Deliberately bypasses `apiFetch`: it
+ * force-sets `Content-Type: application/json`, but a multipart body needs the
+ * browser-generated boundary in that header instead.
+ */
+export async function resolveBulkFile(file: File): Promise<ResolveErpCodesResult> {
+  const token = readAccessToken();
+  if (!token) throw new ApiError(401);
+
+  const form = new FormData();
+  form.append("file", file);
+
+  const response = await fetch(`${BACKEND_BASE_URL}/resolve/bulk-file`, {
+    method: "POST",
+    ...(LOOPBACK_BACKEND ? { targetAddressSpace: "loopback" as const } : {}),
+    headers: { Authorization: `Bearer ${token}` },
+    body: form,
+  });
+
+  if (!response.ok) {
+    if (response.status === 422) {
+      const body = (await response.json()) as { error: string; detectedHeaders?: string[] };
+      throw new BulkFileFormatError(body.error, body.detectedHeaders);
+    }
+    throw new ApiError(response.status);
+  }
+
+  return response.json() as Promise<ResolveErpCodesResult>;
 }

@@ -48,13 +48,29 @@ describe("mergeItems", () => {
     expect(result.state.totalAmount).toBe(100);
   });
 
-  it("sums quantity when materialId already exists in the cart", () => {
-    const existing = makeCart([makeItem({ materialId: 5, quantity: 3, price: 10 })]);
-    const result = mergeItems(existing, [makeItem({ materialId: 5, quantity: 2, price: 10 })], fallbackRole);
+  it("sums quantity when materialId and buyerRateContractId both already exist in the cart", () => {
+    const existing = makeCart([makeItem({ materialId: 5, buyerRateContractId: 900, quantity: 3, price: 10 })]);
+    const result = mergeItems(
+      existing,
+      [makeItem({ materialId: 5, buyerRateContractId: 900, quantity: 2, price: 10 })],
+      fallbackRole,
+    );
 
     expect(result.state.items).toHaveLength(1);
     expect(result.state.items[0].quantity).toBe(5);
     expect(result.state.totalAmount).toBe(50);
+  });
+
+  it("keeps the same materialId under a different buyerRateContractId as a separate line", () => {
+    const existing = makeCart([makeItem({ materialId: 5, buyerRateContractId: 900, quantity: 3, price: 10 })]);
+    const result = mergeItems(
+      existing,
+      [makeItem({ materialId: 5, buyerRateContractId: 901, quantity: 2, price: 12 })],
+      fallbackRole,
+    );
+
+    expect(result.state.items).toHaveLength(2);
+    expect(result.state.totalAmount).toBe(3 * 10 + 2 * 12);
   });
 
   it("preserves role from the existing cart rather than the fallback", () => {

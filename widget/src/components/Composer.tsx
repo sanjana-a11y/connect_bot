@@ -1,6 +1,7 @@
 import { useState } from "preact/hooks";
 import { countErpCodes } from "../lib/bulk";
 import { CartDock } from "./CartDock";
+import { BulkAttachBar } from "./BulkAttachBar";
 import type { Mode } from "./ChatPanel";
 
 const PLACEHOLDERS: Record<Mode, string> = {
@@ -24,10 +25,20 @@ interface ComposerProps {
   onSend: (text: string) => void;
   onCancel: () => void;
   onResolveAsBulk: (text: string) => void;
+  onResolveFile: (file: File) => void;
   cartDock: { count: number; pulse: boolean } | null;
 }
 
-export function Composer({ mode, disabled, canCancel, onSend, onCancel, onResolveAsBulk, cartDock }: ComposerProps) {
+export function Composer({
+  mode,
+  disabled,
+  canCancel,
+  onSend,
+  onCancel,
+  onResolveAsBulk,
+  onResolveFile,
+  cartDock,
+}: ComposerProps) {
   const [value, setValue] = useState("");
   const [pasteCount, setPasteCount] = useState(0);
 
@@ -41,6 +52,8 @@ export function Composer({ mode, disabled, canCancel, onSend, onCancel, onResolv
 
   return (
     <div class="pm-composer">
+      {mode === "bulk-input" && <BulkAttachBar disabled={disabled} onResolveFile={onResolveFile} />}
+
       {pasteCount > 1 && (
         <div class="pm-paste-hint">
           <span>{pasteCount} codes detected in your paste</span>
