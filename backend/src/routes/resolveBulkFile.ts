@@ -33,7 +33,7 @@ resolveBulkFileRoute.post("/", async (c) => {
     return c.json({ error: "could_not_resolve_company_context" }, 502);
   }
 
-  const { matched, unmatched, duplicates } = await resolveErpCodeItems(parsed.items, context, accessToken);
+  const { matched, unmatched, choices, duplicates } = await resolveErpCodeItems(parsed.items, context, accessToken);
 
   // Structural row problems (blank code, bad quantity) surface next to
   // resolution failures (unknown code, inactive contract) in one list — the
@@ -43,6 +43,7 @@ resolveBulkFileRoute.post("/", async (c) => {
   return c.json({
     matched,
     unmatched: [...fileRowUnmatched, ...unmatched],
+    choices,
     duplicates,
     role: { companyId: context.companyId, branchId: context.branchId },
   });

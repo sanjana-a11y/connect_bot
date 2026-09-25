@@ -16,11 +16,12 @@ resolveErpCodesRoute.post("/", async (c) => {
     return c.json({ error: "could_not_resolve_company_context" }, 502);
   }
 
-  const { matched, unmatched, duplicates } = await resolveErpCodeItems(body.items, context, accessToken);
+  const { matched, unmatched, choices, duplicates } = await resolveErpCodeItems(body.items, context, accessToken);
 
   return c.json({
     matched,
     unmatched,
+    choices,
     duplicates,
     role: { companyId: context.companyId, branchId: context.branchId },
   });
