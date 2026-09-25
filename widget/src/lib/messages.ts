@@ -1,8 +1,18 @@
 import type { CartLineItem } from "./cart";
-import type { Transaction, Role, TransactionDetail, DuplicateMerge } from "./api";
+import type { Transaction, Role, DuplicateMerge, ChoiceGroup, TimelineStep } from "./api";
 
 export interface MenuOption {
   label: string;
+  onClick: () => void;
+}
+
+export type ActionIcon = "list" | "repeat" | "code";
+
+/** A menu option with room to explain itself — used once, for the opening menu, where a bare label isn't enough context yet. */
+export interface ActionOption {
+  icon: ActionIcon;
+  label: string;
+  description: string;
   onClick: () => void;
 }
 
@@ -27,6 +37,7 @@ export type ChatMessage =
   | { id: string; from: "bot"; kind: "thinking"; label: string }
   | { id: string; from: "bot"; kind: "skeleton"; bars: SkeletonBar[] }
   | { id: string; from: "bot"; kind: "menu"; options: MenuOption[]; used: boolean }
+  | { id: string; from: "bot"; kind: "actions"; options: ActionOption[]; used: boolean }
   | {
       id: string;
       from: "bot";
@@ -38,7 +49,8 @@ export type ChatMessage =
       hasMore: boolean;
       loadingMore: boolean;
       onShowMore: () => void;
-      onLoadDetail: (docNumber: string) => Promise<TransactionDetail>;
+      onTrack: (docNumber: string) => void;
+      onReorder: (docNumber: string) => void;
     }
   | {
       id: string;
@@ -48,11 +60,21 @@ export type ChatMessage =
       subtitle: string;
       items: CartLineItem[];
       unmatched: { erpCode: string; reason: string }[];
+      choices: ChoiceGroup[];
       duplicates: DuplicateMerge[];
       role: Role;
       confirmLabel: string;
       confirmed: boolean;
       onConfirm: (finalItems: CartLineItem[]) => void;
+    }
+  | {
+      id: string;
+      from: "bot";
+      kind: "track";
+      docNumber: string;
+      overallStatus: string;
+      timeline: TimelineStep[];
+      docNo: number;
     };
 
 let nextId = 0;

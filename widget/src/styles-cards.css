@@ -35,25 +35,11 @@
   border-top: 1px solid var(--pm-border);
   animation: pm-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-.pm-txn-trigger {
-  width: 100%;
-  padding: 12px 16px;
+.pm-txn-header {
+  padding: 12px 16px 8px;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  background: transparent;
-  border: none;
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-.pm-txn-trigger:hover {
-  background: var(--pm-bg);
-}
-.pm-txn-trigger:hover .pm-txn-doc {
-  color: var(--pm-accent);
 }
 .pm-txn-line {
   display: flex;
@@ -64,62 +50,18 @@
 .pm-txn-doc {
   font-size: 16px;
   font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: color 0.15s ease;
 }
-.pm-txn-caret {
-  color: var(--pm-text-faint);
-  font-size: 14px;
-  line-height: 1;
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+.pm-txn-actions {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px 12px;
 }
-.pm-txn-caret--open {
-  transform: rotate(90deg);
+.pm-txn-actions .pm-btn-ghost {
+  flex: 1;
+  padding: 7px 10px;
+  font-size: 12.5px;
 }
 
-.pm-txn-detail {
-  padding: 0 12px 12px;
-  background: var(--pm-bg);
-  animation: pm-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.pm-txn-detail .pm-thinking,
-.pm-txn-detail .pm-empty {
-  padding: 12px 4px;
-}
-.pm-lines {
-  background: var(--pm-surface);
-  border: 1px solid var(--pm-border);
-  border-radius: 8px;
-  overflow: hidden;
-}
-.pm-line-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px 12px;
-  animation: pm-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.pm-line-row + .pm-line-row {
-  border-top: 1px solid var(--pm-border);
-}
-.pm-line-state {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 3px;
-  flex-shrink: 0;
-  text-align: right;
-}
-.pm-line-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-}
 .pm-txn-detail-link {
   display: inline-block;
   margin-top: 8px;
@@ -154,6 +96,169 @@
   height: 6px;
   border-radius: 999px;
 }
+.pm-timeline-card {
+  animation: pm-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.pm-stages {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 4px 16px 16px;
+}
+.pm-stage {
+  position: relative;
+}
+/* Connects each stage dot to the next one, like a vertical progress rail —
+   the dots punch through it via a white ring (box-shadow), not a z-index/
+   background trick, so it still works if the card's own background ever
+   stops being flat white. Drawn per-stage (bounded to the gap before the
+   *next* stage) rather than as one line spanning the whole container: a
+   single container-spanning line sized off the tallest possible content
+   ran past the last dot into the footer-link area whenever a stage's real
+   height (collapsed thumbnails vs. an expanded item list) was shorter than
+   that, i.e. almost always. `:not(:last-child)` means there's never a
+   trailing segment after the actual last dot. */
+.pm-stage:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 7px;
+  /* Reaches exactly to the top of the next .pm-stage box, i.e. the next
+     dot — the negative offset is `.pm-stages`'s own `gap` value. */
+  bottom: -20px;
+  width: 1px;
+  background: var(--pm-border-strong);
+}
+.pm-stage-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pm-stage-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px var(--pm-surface);
+}
+.pm-stage-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.pm-stage-date {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pm-text-faint);
+}
+.pm-stage-chevron {
+  margin-left: auto;
+  color: var(--pm-text-faint);
+  font-size: 10px;
+  transition: transform 0.15s ease;
+}
+.pm-stage-chevron--open {
+  transform: rotate(180deg);
+}
+.pm-stage-items {
+  display: flex;
+  flex-direction: column;
+  border-radius: 8px;
+  background: var(--pm-bg);
+  overflow: hidden;
+  margin-left: 15px;
+  animation: pm-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.pm-stage-item {
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pm-stage-item + .pm-stage-item {
+  border-top: 1px solid var(--pm-surface);
+}
+.pm-stage-avatar {
+  flex-shrink: 0;
+}
+.pm-stage-avatar .pm-item-thumb {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  font-size: 8px;
+}
+.pm-stage-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.pm-stage-item-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pm-text);
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pm-stage-item-meta {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pm-text-muted);
+}
+.pm-stage-thumbs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 15px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.pm-stage-thumb {
+  flex-shrink: 0;
+}
+.pm-stage-thumb .pm-item-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  /* Product images are frequently white/light-background themselves — a
+     visible border is what actually separates the tile from the card behind
+     it, not just border-radius. */
+  border: 1px solid var(--pm-border-strong);
+  font-size: 11px;
+}
+.pm-stage-thumb--overflow {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  border: 1px solid var(--pm-border-strong);
+  background: var(--pm-border);
+  color: var(--pm-text-muted);
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pm-timeline-link {
+  display: block;
+  padding: 0 16px 12px;
+  margin-top: 4px;
+}
+
 .pm-show-more {
   width: 100%;
   border: none;

@@ -1,4 +1,4 @@
-import { getActiveTransactions, getTransactionByDocNumber, isAuthError } from "./api";
+import { getActiveTransactions, getTransactionByDocNumber, getPoTrack, isAuthError } from "./api";
 import { newMessageId, textMessage, type ChatMessage } from "./messages";
 import { createCartActions } from "./cartActions";
 import { createThinking } from "./thinking";
@@ -25,13 +25,30 @@ export function createChatFlows(ctx: FlowContext) {
   const { confirmAndAddToCart } = createCartActions(ctx);
   const { resolveBulk, resolveBulkFromFile } = createBulkFlows({ ...ctx, confirmAndAddToCart });
 
-  /** Line items for one doc, for the expandable rows in the transaction list. */
-  async function loadTransactionDetail(docNumber: string) {
+  /** Pushed as its own message so a PO's status doesn't get buried inside the list — mirrors how "Reorder" opens its own editable table. */
+  async function trackDoc(docNumber: string): Promise<void> {
+    pushMessage(textMessage("user", `Track PO ${docNumber}`));
+    setMode("loading");
+    const thinking = startThinking([`Checking PO ${docNumber}…`, "Reading the dispatch schedule…"], 2);
+
     try {
-      return await getTransactionByDocNumber(docNumber);
+      const track = await getPoTrack(docNumber);
+      thinking.stop();
+      pushMessage({
+        id: newMessageId(),
+        from: "bot",
+        kind: "track",
+        docNumber: track.docNumber,
+        overallStatus: track.overallStatus,
+        timeline: track.timeline,
+        docNo: track.docNo,
+      });
     } catch (error) {
-      if (isAuthError(error)) onAuthError();
-      throw error;
+      thinking.stop();
+      if (isAuthError(error)) return onAuthError();
+      streamBotText(`Couldn't find tracking for PO ${docNumber} right now.`);
+    } finally {
+      setMode("menu");
     }
   }
 
@@ -71,7 +88,8 @@ export function createChatFlows(ctx: FlowContext) {
           hasMore,
           loadingMore: false,
           onShowMore: () => startTransactions(page + 1, id),
-          onLoadDetail: loadTransactionDetail,
+          onTrack: trackDoc,
+          onReorder: (docNumber) => void resolveDoc(docNumber),
         });
       }
     } catch (error) {
@@ -113,6 +131,7 @@ export function createChatFlows(ctx: FlowContext) {
         subtitle: `${items.length} line${items.length === 1 ? "" : "s"}`,
         items,
         unmatched: [],
+        choices: [],
         duplicates: [],
         role,
         confirmLabel: "Add to cart",
@@ -122,7 +141,7 @@ export function createChatFlows(ctx: FlowContext) {
     } catch (error) {
       thinking.stop();
       if (isAuthError(error)) return onAuthError();
-      streamBotText(`${docNumber} is not on your account. Check the number and send it again.`);
+      streamBotText(`PO ${docNumber} isn't on your account. Check the number and try again.`);
       setMode("awaiting-doc-number");
       return;
     }
@@ -132,9 +151,9 @@ export function createChatFlows(ctx: FlowContext) {
   return {
     startTransactions,
     resolveDoc,
+    trackDoc,
     resolveBulk,
     resolveBulkFromFile,
     confirmAndAddToCart,
-    loadTransactionDetail,
   };
 }

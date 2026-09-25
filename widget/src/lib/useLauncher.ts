@@ -5,8 +5,15 @@ const SECOND_NUDGE_DELAY_MS = 30_000;
 /** Total nudges across the session — the initial one plus this many re-nudges. */
 const MAX_NUDGES = 2;
 
-/** Open/close state plus the teaser bubble's nudge schedule — independent of chat content. */
-export function useLauncher(active: boolean) {
+/**
+ * Open/close state plus the teaser bubble's nudge schedule — independent of
+ * chat content. `profileReady` gates the very first nudge: the teaser's
+ * copy is personalized with the user's name, and starting its countdown
+ * before that fetch has settled races it — on real network latency the
+ * teaser would show its generic fallback text and never get revisited, since
+ * nothing re-triggers this timer once it's already fired.
+ */
+export function useLauncher(active: boolean, profileReady: boolean) {
   const [open, setOpen] = useState(false);
   // The launcher badge nudges a first open; it clears for the rest of this
   // page view once the panel has been opened, so it never nags mid-session.
@@ -57,13 +64,13 @@ export function useLauncher(active: boolean) {
   }
 
   useEffect(() => {
-    if (!active) return;
+    if (!active || !profileReady) return;
     const timer = window.setTimeout(() => {
       setTeaserVisible(true);
       setNudgeCount(1);
     }, 1000);
     return () => window.clearTimeout(timer);
-  }, [active]);
+  }, [active, profileReady]);
 
   useEffect(() => clearScheduledNudge, []);
 

@@ -7,18 +7,26 @@ import { PanelHeader } from "./PanelHeader";
 import { CartPill } from "./CartPill";
 import { SuggestionChips } from "./SuggestionChips";
 import { LoginPrompt } from "./LoginPrompt";
+import { firstNameOf } from "../lib/name";
+import { useIsMobile } from "../lib/useIsMobile";
 
 export type { Mode };
 
-const TEASER_MESSAGE = "👋 Need help with an order? I'm ConneX — ask me anything.";
+function teaserMessage(fullName: string): string {
+  const firstName = firstNameOf(fullName);
+  return firstName
+    ? `👋 Hi ${firstName}, need help with an order? I'm ConneX.`
+    : "👋 Need help with an order? I'm ConneX — ask me anything.";
+}
 
 export function ChatPanel() {
   const chat = useChat();
+  const isMobile = useIsMobile();
 
   if (!chat.loggedIn) {
     return (
       <div class="pm-panel">
-        <PanelHeader onNewChat={() => {}} onClose={() => {}} />
+        <PanelHeader onNewChat={() => {}} onClose={() => {}} isMobile={isMobile} />
         <LoginPrompt />
       </div>
     );
@@ -34,7 +42,7 @@ export function ChatPanel() {
     <div class="pm-widget">
       {chat.open && (
         <div class="pm-panel">
-          <PanelHeader onNewChat={chat.resetChat} onClose={chat.closePanel} />
+          <PanelHeader onNewChat={chat.resetChat} onClose={chat.closePanel} isMobile={isMobile} />
 
           <div class="pm-content">
             <MessageList messages={chat.messages} scrollRef={(el) => (chat.scrollElRef.current = el)} />
@@ -57,14 +65,19 @@ export function ChatPanel() {
       )}
 
       {!chat.open && chat.showTeaser && (
-        <Teaser message={TEASER_MESSAGE} onOpen={chat.openPanel} onDismiss={chat.dismissTeaser} />
+        <Teaser message={teaserMessage(chat.profile.name)} onOpen={chat.openPanel} onDismiss={chat.dismissTeaser} />
       )}
 
-      <Launcher
-        open={chat.open}
-        onToggle={chat.open ? chat.closePanel : chat.openPanel}
-        unreadCount={chat.hasUnread ? 1 : 0}
-      />
+      {/* On mobile the fullscreen panel already covers this corner, and the
+          header's own collapse button does the same job — a second floating
+          close affordance on top of it would be redundant. */}
+      {!(isMobile && chat.open) && (
+        <Launcher
+          open={chat.open}
+          onToggle={chat.open ? chat.closePanel : chat.openPanel}
+          unreadCount={chat.hasUnread ? 1 : 0}
+        />
+      )}
     </div>
   );
 }

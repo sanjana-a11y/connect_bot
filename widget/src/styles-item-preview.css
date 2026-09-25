@@ -121,6 +121,57 @@ img.pm-item-thumb {
   padding: 3px 8px;
 }
 
+.pm-choices {
+  border-top: 1px solid var(--pm-border);
+  background: var(--pm-bg);
+  padding: 10px 16px;
+}
+.pm-choices-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pm-warning);
+  margin-bottom: 8px;
+}
+.pm-choice-group {
+  background: var(--pm-surface);
+  border: 1px solid var(--pm-border-strong);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.pm-choice-group + .pm-choice-group {
+  margin-top: 8px;
+}
+.pm-choice-head {
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pm-text-secondary);
+  border-bottom: 1px solid var(--pm-border);
+}
+.pm-choice-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.pm-choice-option + .pm-choice-option {
+  border-top: 1px solid var(--pm-border);
+}
+.pm-choice-option:hover {
+  background: var(--pm-bg);
+}
+.pm-choice-option input[type="radio"] {
+  accent-color: var(--pm-accent);
+  flex-shrink: 0;
+}
+.pm-choice-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
 .pm-merged {
   background: var(--pm-bg);
   border-top: 1px solid var(--pm-border);

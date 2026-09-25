@@ -5,15 +5,15 @@ import { BulkAttachBar } from "./BulkAttachBar";
 import type { Mode } from "./ChatPanel";
 
 const PLACEHOLDERS: Record<Mode, string> = {
-  menu: "Ask for transactions, a clone, or paste ERP codes",
-  "awaiting-doc-number": "DOC-77341",
+  menu: "Ask about a PO or paste ERP codes",
+  "awaiting-doc-number": "207060484",
   "bulk-input": "ERP-10234, 4",
   loading: "",
 };
 
 const HINTS: Record<Mode, string> = {
   menu: "Items go to your cart — nothing is ordered here",
-  "awaiting-doc-number": "Enter the document number to clone",
+  "awaiting-doc-number": "Enter the PO number to reorder",
   "bulk-input": "One \"ERP code, quantity\" pair per line",
   loading: "",
 };

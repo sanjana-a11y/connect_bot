@@ -25,19 +25,24 @@ export function createBulkFlows(ctx: BulkFlowContext) {
   const startThinking = createThinking(ctx);
 
   /** Renders a resolved-codes result (from either the paste or file-upload path) as an editable items message. */
-  function showResolvedCodes(title: string, { matched, unmatched, duplicates, role }: ResolveErpCodesResult): void {
+  function showResolvedCodes(title: string, { matched, unmatched, choices, duplicates, role }: ResolveErpCodesResult): void {
     const messageId = newMessageId();
+    const total = matched.length + unmatched.length + choices.length;
+    const parts = [`${matched.length} of ${total} matched`];
+    if (choices.length > 0) parts.push(`${choices.length} need${choices.length === 1 ? "s" : ""} a choice`);
+
     pushMessage({
       id: messageId,
       from: "bot",
       kind: "items",
       title,
-      subtitle: `${matched.length} of ${matched.length + unmatched.length} matched`,
+      subtitle: parts.join(", "),
       items: matched,
       unmatched,
+      choices,
       duplicates,
       role,
-      confirmLabel: "Add matched",
+      confirmLabel: "Add items",
       confirmed: false,
       onConfirm: (finalItems) => confirmAndAddToCart(finalItems, role, messageId),
     });
@@ -60,7 +65,7 @@ export function createBulkFlows(ctx: BulkFlowContext) {
     try {
       const result = await resolveErpCodes(parsed);
       thinking.stop();
-      showResolvedCodes("Resolved codes", result);
+      showResolvedCodes("Resolved ERP codes", result);
     } catch (error) {
       thinking.stop();
       if (isAuthError(error)) return onAuthError();

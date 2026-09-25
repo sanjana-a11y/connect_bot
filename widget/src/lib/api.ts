@@ -39,9 +39,17 @@ export interface DuplicateMerge {
   quantity: number;
 }
 
+/** One ERP code that matched more than one active product — the user picks which one. */
+export interface ChoiceGroup {
+  erpCode: string;
+  quantity: number;
+  options: CartLineItem[];
+}
+
 export interface ResolveErpCodesResult {
   matched: CartLineItem[];
   unmatched: { erpCode: string; reason: string }[];
+  choices: ChoiceGroup[];
   duplicates: DuplicateMerge[];
   role: Role;
 }
@@ -117,6 +125,27 @@ export interface TransactionDetail {
 
 export async function getTransactionByDocNumber(docNumber: string): Promise<TransactionDetail> {
   return apiFetch<TransactionDetail>(`/transactions/${encodeURIComponent(docNumber)}`);
+}
+
+export interface TimelineStep {
+  date: string | null;
+  status: string;
+  quantity: number;
+  /** null when the backend couldn't cross-reference which product this schedule line belongs to. */
+  itemName: string | null;
+  erpCode: string | null;
+  image: string[];
+}
+
+export interface PoTrackResult {
+  docNumber: string;
+  overallStatus: string;
+  docNo: number;
+  timeline: TimelineStep[];
+}
+
+export async function getPoTrack(docNumber: string): Promise<PoTrackResult> {
+  return apiFetch<PoTrackResult>(`/transactions-track/${encodeURIComponent(docNumber)}`);
 }
 
 export async function resolveErpCodes(

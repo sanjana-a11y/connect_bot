@@ -14,7 +14,8 @@ const EMPTY_PROFILE: UserProfile = { name: "", companyName: "" };
 
 export function useChat() {
   const [loggedIn, setLoggedIn] = useState(() => readAccessToken() !== null);
-  const launcher = useLauncher(loggedIn);
+  const [profileLoaded, setProfileLoaded] = useState(false);
+  const launcher = useLauncher(loggedIn, profileLoaded);
   const cartPill = useCartPill();
   const [mode, setMode] = useState<Mode>("menu");
   const [profile, setProfile] = useState<UserProfile>(EMPTY_PROFILE);
@@ -116,7 +117,11 @@ export function useChat() {
         if (isAuthError(error)) return setLoggedIn(false);
         // Identity is cosmetic — greet without a name rather than not at all.
       }
-      if (!cancelled && messagesRef.current.length === 0) greet(name);
+      if (cancelled) return;
+      // Gates the teaser's countdown (see useLauncher) — set once the name is
+      // final either way, so the teaser never fires on a still-empty profile.
+      setProfileLoaded(true);
+      if (messagesRef.current.length === 0) greet(name);
     })();
 
     return () => {

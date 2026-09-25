@@ -73,6 +73,9 @@
 }
 .pm-header-btn {
   margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: transparent;
   border: none;
   color: var(--pm-text-muted);
@@ -98,4 +101,24 @@
   padding: 20px 16px;
   color: var(--pm-text-secondary);
   line-height: 1.5;
+}
+
+/* Below this, the floating card (fine on a desktop corner) reads as an
+   oversized box eating most of a phone screen — go edge-to-edge instead, the
+   same call HubSpot/Intercom-style widgets make at this width. `position:
+   fixed` here is relative to the viewport regardless of .connect-chatbot-root's
+   own fixed offset, since nothing in that ancestor chain creates a new
+   containing block (no transform/filter), so `inset: 0` alone is enough. */
+@media (max-width: 520px) {
+  .pm-panel {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: 100%;
+    /* dvh accounts for mobile browser chrome (address bar) that vh ignores;
+       vh is the fallback for browsers without dvh support. */
+    height: 100vh;
+    height: 100dvh;
+    border-radius: 0;
+  }
 }

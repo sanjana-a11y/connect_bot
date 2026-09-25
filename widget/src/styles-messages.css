@@ -206,6 +206,65 @@
   color: var(--pm-text-muted);
 }
 
+.pm-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pm-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  background: var(--pm-surface);
+  border: 1.5px solid var(--pm-border-strong);
+  border-radius: 10px;
+  padding: 11px 12px;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(10, 10, 10, 0.04);
+  animation: pm-chip-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+.pm-action:hover {
+  border-color: var(--pm-accent);
+  background: rgba(243, 109, 68, 0.06);
+}
+.pm-action-icon {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: rgba(243, 109, 68, 0.1);
+  color: var(--pm-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pm-action-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.pm-action-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--pm-text);
+}
+.pm-action-desc {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--pm-text-muted);
+}
+.pm-action-chev {
+  flex-shrink: 0;
+  color: var(--pm-text-faint);
+  font-size: 16px;
+  line-height: 1;
+}
+
 .pm-chip-row {
   display: flex;
   flex-wrap: wrap;
@@ -229,7 +288,10 @@
 }
 .pm-chip {
   background: var(--pm-surface);
-  border: 1px solid var(--pm-border);
+  /* border-strong, not border: #f5f5f5 reads as barely-there against a white
+     bubble — this needs to look tappable at a glance, not like a label. */
+  border: 1.5px solid var(--pm-border-strong);
+  box-shadow: 0 1px 2px rgba(10, 10, 10, 0.04);
   color: var(--pm-text);
   border-radius: 999px;
   padding: 7px 14px;
@@ -238,11 +300,12 @@
   font-weight: 600;
   cursor: pointer;
   animation: pm-chip-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
-  transition: border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+  transition: border-color 0.15s ease, color 0.15s ease, transform 0.12s ease, background 0.15s ease;
 }
 .pm-chip:hover:not(:disabled) {
   border-color: var(--pm-accent);
   color: var(--pm-accent);
+  background: var(--pm-bg);
 }
 .pm-chip:disabled {
   opacity: 0.5;

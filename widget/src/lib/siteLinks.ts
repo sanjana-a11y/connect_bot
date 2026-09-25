@@ -1,11 +1,9 @@
-// The site's order-flow page is keyed by requirement id + PO id, e.g.
-// /order-management/order-flow?reqId=444992&POId=374731 — not by the printed
-// doc number, which is why both ids come back from the detail endpoint.
-const ORDER_FLOW_PATH = "/order-management/order-flow";
+// Confirmed live: the site's own PO tracking page is keyed by `docNo`
+// (the raw numeric doc number), not by buyerPOId or the friendly clientPONum —
+// e.g. https://connect.procmart.com/order-management/po-tracking?poId=142770073836028
+// The query param is named `poId` but the value that belongs there is `docNo`.
+const PO_TRACKING_PATH = "/order-management/po-tracking";
 
-export function orderFlowUrl(buyerPOId: number, reqId: number | null): string {
-  const params = new URLSearchParams();
-  if (reqId !== null) params.set("reqId", String(reqId));
-  params.set("POId", String(buyerPOId));
-  return `${ORDER_FLOW_PATH}?${params}`;
+export function poTrackingUrl(docNo: number): string {
+  return `${PO_TRACKING_PATH}?poId=${docNo}`;
 }

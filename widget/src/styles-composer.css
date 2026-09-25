@@ -23,6 +23,24 @@
   font-size: 12px;
   border-radius: 6px;
 }
+.pm-btn-ghost {
+  border: 1px solid var(--pm-border-strong);
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  color: var(--pm-text-secondary);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+.pm-btn-ghost:hover:not(:disabled) {
+  border-color: var(--pm-text-secondary);
+  color: var(--pm-text);
+}
+.pm-btn-ghost:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
 .pm-icon-btn {
   background: transparent;
   border: none;
@@ -40,7 +58,7 @@
   color: var(--pm-text);
 }
 .pm-icon-btn--bordered {
-  border: 1px solid var(--pm-border);
+  border: 1.5px solid var(--pm-border-strong);
   border-radius: 999px;
   width: 30px;
   height: 30px;
@@ -48,7 +66,7 @@
   animation: pm-chip-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .pm-icon-btn--bordered:hover {
-  border-color: var(--pm-border-strong);
+  border-color: var(--pm-text-secondary);
 }
 
 .pm-composer {

@@ -1,14 +1,16 @@
 import { useState } from "preact/hooks";
 import type { CartLineItem } from "../lib/cart";
-import type { DuplicateMerge } from "../lib/api";
+import type { DuplicateMerge, ChoiceGroup } from "../lib/api";
 import { unmatchedReasonLabel } from "../lib/bulk";
 import { ItemThumb } from "./ItemThumb";
+import { ChoiceGroups } from "./ChoiceGroups";
 
 interface ItemPreviewProps {
   title: string;
   subtitle: string;
   items: CartLineItem[];
   unmatched: { erpCode: string; reason: string }[];
+  choices: ChoiceGroup[];
   duplicates: DuplicateMerge[];
   confirmLabel: string;
   confirmed: boolean;
@@ -23,6 +25,7 @@ export function ItemPreview({
   subtitle,
   items,
   unmatched,
+  choices,
   duplicates,
   confirmLabel,
   confirmed,
@@ -32,6 +35,11 @@ export function ItemPreview({
   // Once a row has been touched the table stops re-running its entry stagger,
   // so editing a quantity doesn't replay the whole list animation.
   const [settled, setSettled] = useState(false);
+  const [picks, setPicks] = useState<Record<string, number | null>>({});
+
+  const pickedItems = choices
+    .map((choice) => (picks[choice.erpCode] != null ? choice.options[picks[choice.erpCode] as number] : null))
+    .filter((item): item is CartLineItem => item !== null);
 
   function setQty(index: number, qty: number) {
     if (confirmed) return;
@@ -45,7 +53,8 @@ export function ItemPreview({
     setRows((prev) => prev.filter((_, i) => i !== index));
   }
 
-  const total = rows.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const allRows = [...rows, ...pickedItems];
+  const total = allRows.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   return (
     <div class="pm-card">
@@ -113,6 +122,15 @@ export function ItemPreview({
         ))}
       </div>
 
+      <ChoiceGroups
+        choices={choices}
+        picks={picks}
+        onPick={(erpCode, optionIndex) => {
+          if (confirmed) return;
+          setPicks((prev) => ({ ...prev, [erpCode]: optionIndex }));
+        }}
+      />
+
       {duplicates.length > 0 && (
         <div class="pm-merged">
           <span class="pm-merged-label">
@@ -138,17 +156,17 @@ export function ItemPreview({
         </div>
       )}
 
-      {rows.length > 0 && (
+      {allRows.length > 0 && (
         <div class="pm-card-footer">
           <div class="pm-card-footer-totals">
             <span class="pm-card-total">₹{total.toFixed(2)}</span>
-            <span class="pm-card-total-label">{rows.reduce((n, r) => n + r.quantity, 0)} units · editable</span>
+            <span class="pm-card-total-label">{allRows.reduce((n, r) => n + r.quantity, 0)} units · editable</span>
           </div>
           <button
             type="button"
             class="pm-btn-solid"
             disabled={confirmed}
-            onClick={() => onConfirm(rows)}
+            onClick={() => onConfirm(allRows)}
           >
             {confirmed ? "Added" : confirmLabel}
           </button>

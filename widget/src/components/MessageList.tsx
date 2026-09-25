@@ -3,7 +3,9 @@ import type { ChatMessage } from "../lib/messages";
 import { TransactionList } from "./TransactionList";
 import { ItemPreview } from "./ItemPreview";
 import { FileBubble } from "./FileBubble";
+import { Timeline } from "./Timeline";
 import { SuggestionChips } from "./SuggestionChips";
+import { ActionMenu } from "./ActionMenu";
 
 interface MessageListProps {
   messages: ChatMessage[];
@@ -74,6 +76,15 @@ export function MessageList({ messages, scrollRef }: MessageListProps) {
           );
         }
 
+        if (m.kind === "actions") {
+          if (m.used) return null;
+          return (
+            <BotRow key={m.id}>
+              <ActionMenu options={m.options} />
+            </BotRow>
+          );
+        }
+
         if (m.kind === "transactions") {
           return (
             <BotRow key={m.id}>
@@ -83,8 +94,17 @@ export function MessageList({ messages, scrollRef }: MessageListProps) {
                 hasMore={m.hasMore}
                 loadingMore={m.loadingMore}
                 onShowMore={m.onShowMore}
-                onLoadDetail={m.onLoadDetail}
+                onTrack={m.onTrack}
+                onReorder={m.onReorder}
               />
+            </BotRow>
+          );
+        }
+
+        if (m.kind === "track") {
+          return (
+            <BotRow key={m.id}>
+              <Timeline docNumber={m.docNumber} overallStatus={m.overallStatus} timeline={m.timeline} docNo={m.docNo} />
             </BotRow>
           );
         }
@@ -97,6 +117,7 @@ export function MessageList({ messages, scrollRef }: MessageListProps) {
               subtitle={m.subtitle}
               items={m.items}
               unmatched={m.unmatched}
+              choices={m.choices}
               duplicates={m.duplicates}
               confirmLabel={m.confirmLabel}
               confirmed={m.confirmed}
