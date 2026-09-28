@@ -1,4 +1,4 @@
-import { readAccessToken } from "./auth";
+import { getAccessToken } from "./auth";
 import type { CartLineItem } from "./cart";
 
 // Substituted at build time (esbuild.config.mjs `define`): `npm run dev`
@@ -61,7 +61,7 @@ class ApiError extends Error {
 }
 
 async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const token = readAccessToken();
+  const token = await getAccessToken();
   if (!token) {
     throw new ApiError(401);
   }
@@ -172,7 +172,7 @@ export class BulkFileFormatError extends Error {
  * browser-generated boundary in that header instead.
  */
 export async function resolveBulkFile(file: File): Promise<ResolveErpCodesResult> {
-  const token = readAccessToken();
+  const token = await getAccessToken();
   if (!token) throw new ApiError(401);
 
   const form = new FormData();
