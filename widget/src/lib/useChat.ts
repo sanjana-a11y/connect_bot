@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { readAccessToken } from "./auth";
 import { getUserProfile, isAuthError, type UserProfile } from "./api";
 import { textMessage, type ChatMessage, type MenuOption } from "./messages";
 import { useMessages } from "./useMessages";
@@ -13,7 +12,11 @@ export type Mode = "menu" | "awaiting-doc-number" | "bulk-input" | "loading";
 const EMPTY_PROFILE: UserProfile = { name: "", companyName: "" };
 
 export function useChat() {
-  const [loggedIn, setLoggedIn] = useState(() => readAccessToken() !== null);
+  // No synchronous signal exists for portal login anymore — the access token
+  // is minted async from an httpOnly session cookie (see auth.ts). Start
+  // optimistic; the profile fetch below corrects this via onAuthError if the
+  // mint fails.
+  const [loggedIn, setLoggedIn] = useState(true);
   const [profileLoaded, setProfileLoaded] = useState(false);
   const launcher = useLauncher(loggedIn, profileLoaded);
   const cartPill = useCartPill();
