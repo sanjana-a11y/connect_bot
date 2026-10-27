@@ -15,5 +15,12 @@ profileRoute.get("/", async (c) => {
     return c.json({ error: "could_not_resolve_company_context" }, 502);
   }
 
-  return c.json({ name: context.userName, companyName: context.companyName });
+  // The ids scope the widget's locally stored chat history to one user + role.
+  return c.json({
+    name: context.userName,
+    companyName: context.companyName,
+    userId: context.userId,
+    companyId: context.companyId,
+    branchId: context.branchId,
+  });
 });

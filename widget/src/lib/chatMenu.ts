@@ -47,7 +47,7 @@ export function createChatMenu(ctx: MenuContext) {
 
   function menuOptions(): MenuOption[] {
     return [
-      chip("My POs", startTransactions),
+      chip("Track POs", startTransactions),
       chip("Reorder a PO", startClone),
       chip("Add by ERP code", startBulk),
     ];
@@ -56,7 +56,7 @@ export function createChatMenu(ctx: MenuContext) {
   /** Same three actions as `menuOptions`, but described — for the opening menu only, before the user has learned what each one does. */
   function actionOptions(): ActionOption[] {
     return [
-      { icon: "list", label: "My POs", description: "Check delivery status of your purchase orders", onClick: menuOptions()[0].onClick },
+      { icon: "list", label: "Track POs", description: "Check delivery status of your purchase orders", onClick: menuOptions()[0].onClick },
       { icon: "repeat", label: "Reorder a PO", description: "Add items from a past PO to your cart", onClick: menuOptions()[1].onClick },
       { icon: "code", label: "Add by ERP code", description: "Paste or upload item codes with quantities", onClick: menuOptions()[2].onClick },
     ];

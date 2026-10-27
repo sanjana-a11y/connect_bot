@@ -67,11 +67,16 @@ export function useCartPill() {
     collapseTimerRef.current = window.setTimeout(beginExit, AUTO_COLLAPSE_MS);
   }
 
+  /** Re-reads the cart badge without any animation — for changes the host page made. */
+  function refresh(): void {
+    setItemCount(getCartSummary().itemCount);
+  }
+
   function notifyMessageSent(): void {
     if (stage === "visible") beginExit();
   }
 
   useEffect(() => clearCollapseTimer, []);
 
-  return { itemCount, stage, docked, pulse, notifyAdded, notifyMessageSent };
+  return { itemCount, stage, docked, pulse, notifyAdded, notifyMessageSent, refresh };
 }

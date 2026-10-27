@@ -1,4 +1,4 @@
-import { yuktiFetch } from "./aiProcmartClient.js";
+import { searchRateContractsByErpCode, type SearchProduct } from "./rateContractSearch.js";
 import { toImageUrls } from "./fieldExtract.js";
 import { attachProductImages } from "./productImages.js";
 import { combineDuplicates, type DuplicateMerge } from "./duplicateMerge.js";
@@ -27,32 +27,6 @@ export interface ChoiceGroup {
   erpCode: string;
   quantity: number;
   options: MatchedItem[];
-}
-
-// Confirmed live via the site's own search bar network call: GET /search
-// (NOT /api/search/perm-materials, which is a different, uncontracted catalog
-// index with no pricing/rate-contract data). Note the camelCase param
-// convention here (companyId/branchIds) — different from the snake_case
-// (company_id/branch_id) used by /order-management endpoints.
-interface SearchProduct {
-  id: number;
-  buyerRateContractId: number;
-  productName: string;
-  companyERPCode: string;
-  UOM: string;
-  companyERPUOM: string;
-  brandName: string;
-  categoryName: string;
-  leadTime: number;
-  price: string | null;
-  unitPrice: string | null;
-  image: string[];
-  materialImage: string[];
-  contractType: string;
-}
-
-interface SearchResponse {
-  products: SearchProduct[];
 }
 
 function buildMatchedItem(product: SearchProduct, erpCode: string, quantity: number): MatchedItem | null {
@@ -140,22 +114,13 @@ export async function resolveErpCodeItems(
   const { items: deduped, duplicates } = combineDuplicates(items);
 
   for (const item of deduped) {
-    const params = new URLSearchParams();
-    params.set("query", item.erpCode);
-    params.set("page", "1");
-    params.set("size", "10");
-    params.set("companyId", String(context.companyId));
-    params.append("branchIds", String(context.branchId));
-    params.append("branchIds", "0");
-
-    const response = await yuktiFetch(`/search?${params}`, accessToken);
-    if (!response.ok) {
+    const products = await searchRateContractsByErpCode(item.erpCode, context, accessToken);
+    if (!products) {
       unmatched.push({ erpCode: item.erpCode, reason: "search_failed" });
       continue;
     }
 
-    const body = (await response.json()) as SearchResponse;
-    const result = classifyProducts(body.products, item.erpCode, item.quantity);
+    const result = classifyProducts(products, item.erpCode, item.quantity);
 
     if (result.kind === "unmatched") unmatched.push({ erpCode: item.erpCode, reason: result.reason });
     else if (result.kind === "matched") matched.push(result.item);

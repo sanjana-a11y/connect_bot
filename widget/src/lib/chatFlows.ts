@@ -118,7 +118,7 @@ export function createChatFlows(ctx: FlowContext) {
 
     try {
       const detail = await getTransactionByDocNumber(docNumber);
-      const { items, role } = detail;
+      const { items, unavailable, role } = detail;
       thinking.stop();
       const messageId = newMessageId();
       pushMessage({
@@ -130,7 +130,7 @@ export function createChatFlows(ctx: FlowContext) {
         title: detail.docNumber || docNumber,
         subtitle: `${items.length} line${items.length === 1 ? "" : "s"}`,
         items,
-        unmatched: [],
+        unmatched: unavailable,
         choices: [],
         duplicates: [],
         role,

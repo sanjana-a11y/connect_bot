@@ -1,3 +1,5 @@
+import { emitCartUpdated } from "./publicApi";
+
 const CART_KEY = "procmart-cart";
 
 // TODO: confirm the real cart page path before final embed.
@@ -39,8 +41,14 @@ export function readCart(): CartState | null {
   return JSON.parse(raw) as CartState;
 }
 
+/**
+ * Writes the cart, then announces it to the host page: same-tab writes don't
+ * reach the site's own cart store by themselves (see navigateToCart), so the
+ * host listens for this event to sync — see docs/host-integration.md.
+ */
 export function writeCart(cart: CartState): void {
   localStorage.setItem(CART_KEY, JSON.stringify(cart));
+  emitCartUpdated(cart);
 }
 
 function isValidRole(role: unknown): role is { companyId: number; branchId: number } {

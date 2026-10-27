@@ -1,5 +1,6 @@
 import { render } from "preact";
 import { ChatPanel } from "./components/ChatPanel";
+import { publicApi } from "./lib/publicApi";
 import layoutCss from "./styles.css";
 import launcherCss from "./styles-launcher.css";
 import messagesCss from "./styles-messages.css";
@@ -48,6 +49,10 @@ function mount(): void {
   document.body.appendChild(root);
 
   render(<ChatPanel />, root);
+
+  // Documented integration point for the host page — see publicApi.ts for
+  // why resetting on role switch is the host's call to make, not ours.
+  window.ConnectChatbot = publicApi;
 }
 
 if (document.readyState === "loading") {

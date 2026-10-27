@@ -88,7 +88,7 @@ export function BulkAttachBar({ disabled, onResolveFile }: BulkAttachBarProps) {
               clear();
             }}
           >
-            Resolve
+            Send
           </button>
           <button type="button" class="pm-icon-btn" aria-label="Remove file" onClick={clear}>
             ✕

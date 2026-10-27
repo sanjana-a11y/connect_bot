@@ -30,6 +30,9 @@ export interface Role {
 export interface UserProfile {
   name: string;
   companyName: string;
+  userId: number;
+  companyId: number;
+  branchId: number;
 }
 
 /** Repeated ERP codes the backend collapsed into one line, with the summed quantity. */
@@ -118,7 +121,10 @@ export interface TransactionDetail {
   docNumber: string;
   buyerPOId: number;
   reqId: number | null;
+  /** Only lines whose rate contract is still active. */
   items: CartLineItem[];
+  /** Lines dropped because their rate contract is gone or was replaced. */
+  unavailable: { erpCode: string; reason: string }[];
   lines: LineStatus[];
   role: Role;
 }

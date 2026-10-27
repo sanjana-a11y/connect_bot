@@ -4,6 +4,7 @@ import { resolveActiveRoleContext } from "../lib/userContext.js";
 import { yuktiFetch } from "../lib/aiProcmartClient.js";
 import { findPoByDocNumber, derivePoStage, isDraftPo, type POListItem } from "../lib/poLookup.js";
 import { fetchPoDocDetails } from "../lib/poDocDetails.js";
+import { filterActiveRateContracts } from "../lib/activeRateContracts.js";
 
 export const transactionsRoute = new Hono<{ Variables: AuthVariables }>();
 
@@ -91,15 +92,21 @@ transactionsRoute.get("/:docNumber", async (c) => {
     return c.json({ error: "not_found" }, 404);
   }
 
+  // A past PO can reference rate contracts that were since deleted or
+  // replaced; only lines whose contract is still active may be re-added.
+  const { active, unavailable } = await filterActiveRateContracts(detail.items, context, accessToken);
+
   return c.json({
     docNumber: hit.clientPONum ?? String(hit.docNo),
+    // Parallel to the PO's original lines, not to the filtered `items`.
     lines: detail.lines,
     // Both ids are returned so the widget can deep-link to the site's own
     // order-flow page, which is keyed by requirement id + PO id rather than
     // by the printed doc number.
     buyerPOId: hit.buyerPOId,
     reqId: detail.reqId,
-    items: detail.items,
+    items: active,
+    unavailable,
     role: { companyId: context.companyId, branchId: context.branchId },
   });
 });

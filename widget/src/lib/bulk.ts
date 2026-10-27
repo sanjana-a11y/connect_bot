@@ -39,6 +39,8 @@ const REASON_LABELS: Record<string, string> = {
   search_failed: "lookup failed",
   no_active_rate_contract: "no active rate contract",
   missing_rate_contract_data: "missing price data",
+  rate_contract_inactive: "rate contract no longer active",
+  rate_contract_changed: "rate contract was replaced — add by ERP code",
   missing_erp_code: "missing ERP code",
   invalid_quantity: "invalid quantity",
 };

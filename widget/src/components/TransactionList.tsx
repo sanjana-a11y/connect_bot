@@ -31,7 +31,7 @@ export function TransactionList({
   return (
     <div class="pm-card">
       <div class="pm-card-head">
-        <span class="pm-card-title pm-card-title--small">My POs</span>
+        <span class="pm-card-title pm-card-title--small">Track POs</span>
         <span class="pm-card-subtitle">{transactions.length} open</span>
       </div>
 

@@ -8,3 +8,8 @@ declare module "*.css" {
 interface RequestInit {
   targetAddressSpace?: "public" | "private" | "local" | "loopback";
 }
+
+// The widget's public integration surface — see publicApi.ts.
+interface Window {
+  ConnectChatbot?: { resetChat: () => void; refreshCart: () => void };
+}

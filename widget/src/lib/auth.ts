@@ -10,6 +10,10 @@ const USER_DETAILS_URL = "https://ai.procmart.com/api/v1/auth/user-details";
 // can't expire mid-request between the check and the API call landing.
 const EXPIRY_SKEW_MS = 30_000;
 
+interface UserDetailsPayload {
+  accessToken?: string;
+}
+
 let cached: { accessToken: string; expiresAt: number } | null = null;
 
 /**
@@ -29,16 +33,7 @@ function decodeJwtExpiry(jwt: string): number {
   return exp * 1000;
 }
 
-/**
- * Mints or reuses an access token. Never cached beyond its own JWT expiry —
- * the portal rotates the underlying session independently of this widget, so
- * a stale in-memory token would start failing calls with no way to tell.
- */
-export async function getAccessToken(): Promise<string | null> {
-  if (cached && cached.expiresAt - Date.now() > EXPIRY_SKEW_MS) {
-    return cached.accessToken;
-  }
-
+async function fetchUserDetails(): Promise<UserDetailsPayload | null> {
   let response: Response;
   try {
     response = await fetch(USER_DETAILS_URL, { method: "GET", credentials: "include" });
@@ -56,9 +51,22 @@ export async function getAccessToken(): Promise<string | null> {
     return null;
   }
 
-  const data = (await response.json()) as { accessToken?: string };
-  if (!data.accessToken) {
-    console.error("[auth] user-details succeeded but returned no accessToken");
+  return (await response.json()) as UserDetailsPayload;
+}
+
+/**
+ * Mints or reuses an access token. Never cached beyond its own JWT expiry —
+ * the portal rotates the underlying session independently of this widget, so
+ * a stale in-memory token would start failing calls with no way to tell.
+ */
+export async function getAccessToken(): Promise<string | null> {
+  if (cached && cached.expiresAt - Date.now() > EXPIRY_SKEW_MS) {
+    return cached.accessToken;
+  }
+
+  const data = await fetchUserDetails();
+  if (!data?.accessToken) {
+    if (data) console.error("[auth] user-details succeeded but returned no accessToken");
     return null;
   }
 

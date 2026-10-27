@@ -67,7 +67,7 @@ export function Composer({
                 setPasteCount(0);
               }}
             >
-              Resolve
+              Send
             </button>
             <button type="button" class="pm-icon-btn" aria-label="Dismiss" onClick={() => setPasteCount(0)}>
               ✕
